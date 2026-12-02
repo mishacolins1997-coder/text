@@ -18,8 +18,16 @@ const DEFAULTS = {
 };
 
 function getSettings() {
-    extension_settings[MODULE] = Object.assign({}, DEFAULTS, extension_settings[MODULE]);
-    return extension_settings[MODULE];
+    // Всегда возвращаем ОДИН И ТОТ ЖЕ объект из extension_settings,
+    // иначе изменения не попадут в сохранение.
+    if (!extension_settings[MODULE] || typeof extension_settings[MODULE] !== 'object') {
+        extension_settings[MODULE] = {};
+    }
+    const current = extension_settings[MODULE];
+    for (const [key, value] of Object.entries(DEFAULTS)) {
+        if (current[key] === undefined) current[key] = value;
+    }
+    return current;
 }
 
 function formatOptions() {
